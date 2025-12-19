@@ -14,7 +14,7 @@ class LifeTrackerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Sincuenta',
+      title: 'CuentaMelo',
       theme: ThemeData(
         brightness: Brightness.light,
         scaffoldBackgroundColor: MyColors.light.bgDark,
