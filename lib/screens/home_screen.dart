@@ -1,6 +1,10 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../services/storage_service.dart';
 import '../services/logger.dart';
 import '../models/item.dart';
@@ -198,6 +202,29 @@ class _LifeTrackerHomePageState extends State<LifeTrackerHomePage>
     _saveData();
   }
 
+  Future<void> _exportData() async {
+    final String jsonString = jsonEncode(
+      _counters.map((e) => e.toMap()).toList(),
+    );
+
+    final directory = await getTemporaryDirectory();
+    final file = File('${directory.path}/life_tracker_export.json');
+    await file.writeAsString(jsonString);
+
+    final params = ShareParams(
+      text: 'Here is my Life Tracker data!',
+      files: [XFile(file.path)],
+    );
+
+    final result = await SharePlus.instance.share(params);
+
+    if (result.status == ShareResultStatus.success) {
+      Log.d("✅ Data shared successfully");
+    } else {
+      Log.e("🔥 FAILED to share data!");
+    }
+  }
+
   void _showAddCounterDialog() {
     final TextEditingController nameController = TextEditingController();
     String selectedEmoji = '📝';
@@ -365,8 +392,31 @@ class _LifeTrackerHomePageState extends State<LifeTrackerHomePage>
       appBar: AppBar(
         backgroundColor: context.theme.primary,
         foregroundColor: context.theme.bg,
-        title: const Text('Life Tracker'),
+        title: const Text('CuentaMelo'),
         elevation: 2,
+        actions: [
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              if (value == 'export') {
+                _exportData();
+              }
+            },
+            itemBuilder: (BuildContext context) {
+              return [
+                PopupMenuItem<String>(
+                  value: 'export',
+                  child: Row(
+                    children: [
+                      Icon(Icons.download, color: context.theme.text),
+                      const SizedBox(width: 8),
+                      const Text('Export JSON'),
+                    ],
+                  ),
+                ),
+              ];
+            },
+          ),
+        ],
       ),
       body: _counters.isEmpty
           ? const EmptyState()
