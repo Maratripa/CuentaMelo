@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Sincuenta/models/item.dart';
-import 'package:Sincuenta/widgets/stats_summary_card.dart';
-import 'package:Sincuenta/theme/my_colors.dart';
+import 'package:CuentaMelo/models/item.dart';
+import 'package:CuentaMelo/widgets/stats_summary_card.dart';
+import 'package:CuentaMelo/theme/my_colors.dart';
 
 void main() {
   testWidgets('StatsSummaryCard displays correct metrics', (

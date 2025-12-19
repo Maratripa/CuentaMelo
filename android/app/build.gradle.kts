@@ -51,7 +51,7 @@ android {
 
         debug {
             applicationIdSuffix = ".debug"
-            resValue("string", "app_name", "Life Tracker (Dev)")
+            resValue("string", "app_name", "CuentaMelo (Dev)")
             signingConfig = signingConfigs.getByName("debug")
         }
     }

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Sincuenta/models/item.dart';
+import 'package:CuentaMelo/models/item.dart';
 
 void main() {
   // 'group' helps organize multiple tests for the same class

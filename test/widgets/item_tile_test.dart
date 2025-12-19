@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Sincuenta/models/item.dart';
-import 'package:Sincuenta/widgets/item_tile.dart';
-import 'package:Sincuenta/theme/my_colors.dart';
+import 'package:CuentaMelo/models/item.dart';
+import 'package:CuentaMelo/widgets/item_tile.dart';
+import 'package:CuentaMelo/theme/my_colors.dart';
 
 void main() {
   testWidgets('ItemTile displays name, emoji and count correctly', (
