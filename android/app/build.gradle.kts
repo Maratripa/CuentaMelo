@@ -1,9 +1,10 @@
-def localProperties = new Properties()
-def localPropertiesFile = rootProject.file('local.properties')
+import java.util.Properties
+import java.io.FileInputStream
+
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
-    localPropertiesFile.withReader('UTF-8') { reader ->
-        localProperties.load(reader)
-    }
+    localProperties.load(FileInputStream(localPropertiesFile))
 }
 
 plugins {
@@ -37,9 +38,7 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
-        manifestPlaceholders = [
-            googleMapsApiKey: localProperties['google.maps.key']
-        ]
+        manifestPlaceholders["googleMapsApiKey"] = localProperties.getProperty("google.maps.key") ?: ""
     }
 
     buildTypes {
