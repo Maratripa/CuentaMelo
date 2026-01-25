@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../models/item.dart';
 import '../theme/theme_extension.dart';
@@ -81,31 +82,39 @@ class StatsMapSection extends StatelessWidget {
         .where((e) => e.latitude != null && e.longitude != null)
         .toList();
 
-    LatLng target = const LatLng(0, 0);
-    double zoom = 2;
+    LatLng target;
+    double zoom;
 
     if (entriesWithLoc.isNotEmpty) {
-      double latSum = 0;
-      double lngSum = 0;
-      for (var e in entriesWithLoc) {
-        latSum += e.latitude!;
-        lngSum += e.longitude!;
-      }
       target = LatLng(
-        latSum / entriesWithLoc.length,
-        lngSum / entriesWithLoc.length,
+        entriesWithLoc.last.latitude!,
+        entriesWithLoc.last.longitude!,
       );
       zoom = 10;
 
       // Generate simple heatmap for preview
-      final points = entriesWithLoc
-          .map(
-            (e) => WeightedLatLng(
-              LatLng(e.latitude!, e.longitude!),
-              weight: e.quantity.toDouble(),
-            ),
-          )
-          .toList();
+      // Group entries by location to apply logarithmic scaling
+      final Map<String, LatLng> uniqueLocations = {};
+      final Map<String, double> locationWeights = {};
+
+      for (var e in entriesWithLoc) {
+        // Using 4 decimal places gives precision of ~11m
+        final key =
+            '${e.latitude!.toStringAsFixed(4)},${e.longitude!.toStringAsFixed(4)}';
+        if (!uniqueLocations.containsKey(key)) {
+          uniqueLocations[key] = LatLng(e.latitude!, e.longitude!);
+        }
+        locationWeights[key] = (locationWeights[key] ?? 0) + e.quantity;
+      }
+
+      final points = locationWeights.entries.map((e) {
+        return WeightedLatLng(
+          uniqueLocations[e.key]!,
+          // Logarithmic scaling: log(1 + total_quantity)
+          // This prevents high-frequency locations from overwhelming low-frequency ones
+          weight: log(1 + e.value),
+        );
+      }).toList();
 
       // Use Lite mode if possible or just disable gestures
       return GoogleMap(

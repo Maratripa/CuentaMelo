@@ -38,15 +38,8 @@ class _MapScreenState extends State<MapScreen> {
       return const CameraPosition(target: LatLng(0, 0), zoom: 2);
     }
 
-    // Centroid
-    double latSum = 0;
-    double lngSum = 0;
-    for (var e in entriesWithLoc) {
-      latSum += e.latitude!;
-      lngSum += e.longitude!;
-    }
-    final lat = latSum / entriesWithLoc.length;
-    final lng = lngSum / entriesWithLoc.length;
+    final lat = entriesWithLoc.last.latitude!;
+    final lng = entriesWithLoc.last.longitude!;
 
     return CameraPosition(target: LatLng(lat, lng), zoom: 10);
   }
@@ -118,15 +111,31 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   Set<Heatmap> _createHeatmaps() {
-    final points = widget.item.entries
-        .where((e) => e.latitude != null && e.longitude != null)
-        .map(
-          (e) => WeightedLatLng(
-            LatLng(e.latitude!, e.longitude!),
-            weight: e.quantity.toDouble(),
-          ),
-        )
-        .toList();
+    // Group entries by location to apply logarithmic scaling
+    final Map<String, LatLng> uniqueLocations = {};
+    final Map<String, double> locationWeights = {};
+
+    final entriesWithLoc = widget.item.entries.where(
+      (e) => e.latitude != null && e.longitude != null,
+    );
+
+    for (var e in entriesWithLoc) {
+      // Using 4 decimal places gives precision of ~11m
+      final key =
+          '${e.latitude!.toStringAsFixed(4)},${e.longitude!.toStringAsFixed(4)}';
+      if (!uniqueLocations.containsKey(key)) {
+        uniqueLocations[key] = LatLng(e.latitude!, e.longitude!);
+      }
+      locationWeights[key] = (locationWeights[key] ?? 0) + e.quantity;
+    }
+
+    final points = locationWeights.entries.map((e) {
+      return WeightedLatLng(
+        uniqueLocations[e.key]!,
+        // Logarithmic scaling: log(1 + total_quantity)
+        weight: log(1 + e.value),
+      );
+    }).toList();
 
     if (points.isEmpty) return {};
 
